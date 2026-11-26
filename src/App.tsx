@@ -4,7 +4,7 @@ import type { Dialect } from "./lib/translit";
 import type { SearchFilters } from "./lib/search";
 import { initialLibraryState, libraryHash, parseLibraryHash } from "./lib/libraryLink";
 import { useHashRoute } from "./lib/useHashRoute";
-import { joinClassNames, usePersistentState } from "./lib/format";
+import { displayTitle, joinClassNames, usePersistentState } from "./lib/format";
 import {
   buildCustomSong,
   CUSTOM_SONGS_KEY,
@@ -20,12 +20,15 @@ import { SongPage } from "./components/SongPage";
 import { SetlistsPage } from "./components/SetlistsPage";
 import {
   COLLECTIONS_KEY,
+  findList,
   forgetSong,
+  positionInList,
   loadCollections,
   persistCollections,
   saveSongSetlists,
   toggleFavourite,
   type Collections,
+  type PlayThrough,
 } from "./lib/collections";
 import { AboutPage } from "./components/AboutPage";
 import {
@@ -233,6 +236,29 @@ export default function App() {
 
   const customSong = route.view === "song" ? customSongs.find((song) => song.id === route.id) : undefined;
 
+  const songById = useMemo(() => new Map(songs.map((song) => [song.id, song])), [songs]);
+
+  // A song opened from a setlist (#/song/23?set=…) can step to its neighbours.
+  const playThrough = useMemo((): PlayThrough | null => {
+    if (route.view !== "song" || !route.setId) return null;
+    const list = findList(collections, route.setId);
+    if (!list) return null;
+    const position = positionInList(list.songIds, route.id, (id) => songById.has(id));
+    if (!position) return null;
+    const step = (id: number | null) => {
+      const card = id === null ? undefined : songById.get(id);
+      return card ? { id: card.id, title: displayTitle(card, dialect) } : null;
+    };
+    return {
+      listId: list.id,
+      name: list.name,
+      index: position.index,
+      total: position.total,
+      previous: step(position.previousId),
+      next: step(position.nextId),
+    };
+  }, [route, collections, songById, dialect]);
+
   return (
     <div className="app">
       <a
@@ -341,6 +367,7 @@ export default function App() {
             onToggleFavourite={() => updateCollections((current) => toggleFavourite(current, route.id))}
             setlists={collections.setlists}
             onSaveSetlists={saveSetlists}
+            playThrough={playThrough}
           />
         )}
 

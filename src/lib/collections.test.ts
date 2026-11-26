@@ -5,6 +5,7 @@ import {
   createSetlist,
   deleteSetlist,
   emptyCollections,
+  findList,
   forgetSong,
   moveInSetlist,
   newSetlistId,
@@ -12,6 +13,7 @@ import {
   normalizeCollections,
   persistCollections,
   placeInSetlist,
+  positionInList,
   removeFromSetlist,
   renameSetlist,
   saveSongSetlists,
@@ -191,5 +193,30 @@ describe("storage", () => {
     storage.data.set(COLLECTIONS_KEY, "{not json");
     vi.stubGlobal("window", { localStorage: storage });
     expect(loadCollections()).toEqual(emptyCollections());
+  });
+});
+
+describe("playing through a list", () => {
+  it("finds favourites and named setlists by route id", () => {
+    const c: Collections = { ...withList([4, 5]), favourites: [9, 8] };
+    expect(findList(c, "favourites")).toEqual({ id: "favourites", name: "Favourites", songIds: [9, 8] });
+    expect(findList(c, "set-a")).toEqual({ id: "set-a", name: "Friday night", songIds: [4, 5] });
+    expect(findList(c, "set-gone")).toBeNull();
+  });
+
+  it("gives the position with previous and next songs", () => {
+    expect(positionInList([1, 2, 3], 1)).toEqual({ index: 0, total: 3, previousId: null, nextId: 2 });
+    expect(positionInList([1, 2, 3], 2)).toEqual({ index: 1, total: 3, previousId: 1, nextId: 3 });
+    expect(positionInList([1, 2, 3], 3)).toEqual({ index: 2, total: 3, previousId: 2, nextId: null });
+    expect(positionInList([1, 2, 3], 7)).toBeNull();
+  });
+
+  it("skips songs the library no longer has", () => {
+    expect(positionInList([1, 2, 3], 3, (id) => id !== 2)).toEqual({
+      index: 1,
+      total: 2,
+      previousId: 1,
+      nextId: null,
+    });
   });
 });

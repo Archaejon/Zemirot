@@ -246,6 +246,60 @@ export function setlistsContaining(collections: Pick<Collections, "setlists">, s
   return collections.setlists.filter((setlist) => setlist.songIds.includes(songId)).map((setlist) => setlist.id);
 }
 
+export interface ListView {
+  id: string;
+  name: string;
+  songIds: number[];
+}
+
+/** The favourites or a named setlist, by route id; null when it does not exist. */
+export function findList(collections: Collections, listId: string): ListView | null {
+  if (listId === FAVOURITES_ID) {
+    return { id: FAVOURITES_ID, name: "Favourites", songIds: collections.favourites };
+  }
+  const setlist = collections.setlists.find((item) => item.id === listId);
+  return setlist ? { id: setlist.id, name: setlist.name, songIds: setlist.songIds } : null;
+}
+
+export interface ListPosition {
+  /** Zero-based. */
+  index: number;
+  total: number;
+  previousId: number | null;
+  nextId: number | null;
+}
+
+/**
+ * Where a song sits in a list, skipping ids the library no longer has (they
+ * cannot be opened). Null when the song is not in the list.
+ */
+export function positionInList(
+  songIds: number[],
+  songId: number,
+  isAvailable: (id: number) => boolean = () => true,
+): ListPosition | null {
+  const playable = songIds.filter(isAvailable);
+  const index = playable.indexOf(songId);
+  if (index === -1) return null;
+  return {
+    index,
+    total: playable.length,
+    previousId: index > 0 ? playable[index - 1] : null,
+    nextId: index < playable.length - 1 ? playable[index + 1] : null,
+  };
+}
+
+/** What a song page needs to step through the list it was opened from. */
+export interface PlayThrough {
+  listId: string;
+  name: string;
+  /** Zero-based. */
+  index: number;
+  total: number;
+  previous: { id: number; title: string } | null;
+  next: { id: number; title: string } | null;
+}
+
 /** Forget a song everywhere, e.g. when a custom song is deleted. */
 export function forgetSong(collections: Collections, songId: number): Collections {
   return {

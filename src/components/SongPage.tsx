@@ -20,7 +20,8 @@ import {
   useDocumentTitle,
 } from "../lib/format";
 import { isBaqashotId, isCustomId, songDataPath } from "../lib/edition";
-import { setlistsContaining, type Setlist } from "../lib/collections";
+import { setlistsContaining, type PlayThrough, type Setlist } from "../lib/collections";
+import { songHref } from "../lib/useHashRoute";
 import { SetlistDialog } from "./SetlistDialog";
 import {
   assistApi,
@@ -60,6 +61,8 @@ interface SongPageProps {
   setlists: Setlist[];
   /** Make the song a member of these setlists, and of a new one if named. */
   onSaveSetlists: (songId: number, memberIds: string[], newName: string) => void;
+  /** Set when the song was opened from a setlist or the favourites. */
+  playThrough?: PlayThrough | null;
 }
 
 function useSongDetail(id: number, preset?: SongDetail) {
@@ -281,6 +284,7 @@ export function SongPage({
   onToggleFavourite,
   setlists,
   onSaveSetlists,
+  playThrough = null,
 }: SongPageProps) {
   const { song, error } = useSongDetail(id, customSong);
   const [setlistOpen, setSetlistOpen] = useState(false);
@@ -439,9 +443,55 @@ export function SongPage({
 
   return (
     <article className={joinClassNames("song-page", compare && "song-page--compare")}>
-      <a className="back-link" href="#/">
-        <ArrowLeftIcon width={16} height={16} /> All songs
-      </a>
+      {playThrough ? (
+        <nav
+          className="playthrough"
+          aria-label={`${playThrough.name}, song ${playThrough.index + 1} of ${playThrough.total}`}
+        >
+          <a className="back-link playthrough-back" href={`#/setlists/${playThrough.listId}`}>
+            <ArrowLeftIcon width={16} height={16} /> {playThrough.name}
+          </a>
+          <div className="playthrough-steps">
+            {playThrough.previous ? (
+              <a
+                className="playthrough-step"
+                href={songHref(playThrough.previous.id, playThrough.listId)}
+                rel="prev"
+                title={`Previous: ${playThrough.previous.title}`}
+              >
+                <ArrowLeftIcon width={14} height={14} />
+                <span className="playthrough-step-title">{playThrough.previous.title}</span>
+              </a>
+            ) : (
+              <span className="playthrough-step is-disabled" aria-hidden="true">
+                <ArrowLeftIcon width={14} height={14} />
+              </span>
+            )}
+            <span className="playthrough-count">
+              {playThrough.index + 1} of {playThrough.total}
+            </span>
+            {playThrough.next ? (
+              <a
+                className="playthrough-step"
+                href={songHref(playThrough.next.id, playThrough.listId)}
+                rel="next"
+                title={`Next: ${playThrough.next.title}`}
+              >
+                <span className="playthrough-step-title">{playThrough.next.title}</span>
+                <ArrowRightIcon width={14} height={14} />
+              </a>
+            ) : (
+              <span className="playthrough-step is-disabled" aria-hidden="true">
+                <ArrowRightIcon width={14} height={14} />
+              </span>
+            )}
+          </div>
+        </nav>
+      ) : (
+        <a className="back-link" href="#/">
+          <ArrowLeftIcon width={16} height={16} /> All songs
+        </a>
+      )}
 
       <header className="song-hero">
         <div className="song-hero-glow" aria-hidden="true" />
@@ -1146,9 +1196,20 @@ export function SongPage({
             </section>
           )}
 
-          <a className="next-link" href="#/">
-            Browse the whole library <ArrowRightIcon width={16} height={16} />
-          </a>
+          {playThrough?.next ? (
+            <a className="next-link" href={songHref(playThrough.next.id, playThrough.listId)}>
+              Next in {playThrough.name}: {playThrough.next.title}{" "}
+              <ArrowRightIcon width={16} height={16} />
+            </a>
+          ) : playThrough ? (
+            <a className="next-link" href={`#/setlists/${playThrough.listId}`}>
+              End of {playThrough.name} <ArrowRightIcon width={16} height={16} />
+            </a>
+          ) : (
+            <a className="next-link" href="#/">
+              Browse the whole library <ArrowRightIcon width={16} height={16} />
+            </a>
+          )}
         </aside>
       </div>
 

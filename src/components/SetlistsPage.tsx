@@ -28,6 +28,7 @@ import {
   TrashIcon,
 } from "./Icons";
 import { BackupPanel } from "./BackupPanel";
+import { songHref } from "../lib/useHashRoute";
 import type { Backup, ImportSummary } from "../lib/backup";
 
 interface SetlistsPageProps {
@@ -451,7 +452,7 @@ export function SetlistsPage({
                   )}
                   <span className="setlist-song-number">{String(index + 1).padStart(2, "0")}</span>
                   <div className="setlist-song-main">
-                    <a href={`#/song/${id}`}>{name}</a>
+                    <a href={songHref(id, isFavourites ? FAVOURITES_ID : setlist?.id)}>{name}</a>
                     {card.titleHe && (
                       <p className="setlist-song-hebrew" lang="he" dir="rtl">
                         {card.titleHe}

@@ -1216,6 +1216,72 @@ main {
   color: var(--accent-ink);
 }
 
+/* Song opened from a setlist: back to the list, plus previous / next. */
+.playthrough {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 18px;
+}
+
+.playthrough .back-link {
+  margin-bottom: 0;
+}
+
+.playthrough-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.playthrough-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+a.playthrough-step:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.playthrough-step.is-disabled {
+  opacity: 0.35;
+}
+
+.playthrough-step-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playthrough-count {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .playthrough-step-title {
+    display: none;
+  }
+}
+
 .song-hero {
   position: relative;
   display: flex;
@@ -4246,6 +4312,11 @@ main {
   @page comparison {
     size: landscape;
     margin: 11mm 10mm 12mm;
+  }
+
+  /* Stepping through a setlist is screen-only. */
+  .playthrough {
+    display: none !important;
   }
 
   body.is-comparing {
