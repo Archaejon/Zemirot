@@ -435,7 +435,9 @@ export function AboutPage({ songs }: { songs: LibrarySong[] }) {
               English translation wherever the record has one; those two settings are remembered.
               The sheet ends with a short source note. Lists live in this browser only: they are
               never uploaded or synced, and clearing site data removes them. Deleting a song you
-              added also removes it from any list.
+              added also removes it from any list. <em>Export</em> on the Setlists page saves
+              your lists, favourites, and added songs to one file; <em>Import</em> brings a file
+              back, adding to what is here without removing anything.
             </p>
           </section>
 

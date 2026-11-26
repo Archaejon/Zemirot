@@ -28,11 +28,16 @@ import {
   type Collections,
 } from "./lib/collections";
 import { AboutPage } from "./components/AboutPage";
+import {
+  buildBackup,
+  mergeBackup,
+  type Backup,
+  type ImportSummary,
+  type Theme,
+} from "./lib/backup";
 import { AddSongDialog } from "./components/AddSongDialog";
 import { DialectSwitch } from "./components/DialectSwitch";
 import { MoonIcon, PlusIcon, SunIcon } from "./components/Icons";
-
-type Theme = "light" | "dark";
 
 function LoadingScreen() {
   return (
@@ -198,6 +203,21 @@ export default function App() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  const exportBackup = (): Backup =>
+    buildBackup({ customSongs, collections }, { dialect, theme });
+
+  const importBackup = (backup: Backup): ImportSummary => {
+    const { state, summary } = mergeBackup({ customSongs, collections }, backup);
+    if (summary.songsAdded > 0) {
+      persistCustomSongs(state.customSongs);
+      setCustomSongs(state.customSongs);
+    }
+    updateCollections(state.collections);
+    if (backup.preferences.dialect) setDialect(backup.preferences.dialect);
+    if (backup.preferences.theme) setTheme(backup.preferences.theme);
+    return summary;
+  };
+
   const saveSetlists = (songId: number, memberIds: string[], newName: string) => {
     updateCollections((current) => saveSongSetlists(current, songId, memberIds, newName));
   };
@@ -333,6 +353,8 @@ export default function App() {
               customSongs={customSongs}
               dialect={dialect}
               onChange={updateCollections}
+              onExportBackup={exportBackup}
+              onImportBackup={importBackup}
             />
           ) : error ? (
             <ErrorScreen message={error} onRetry={() => setRetryToken((token) => token + 1)} />

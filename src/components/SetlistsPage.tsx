@@ -27,6 +27,8 @@ import {
   StarIcon,
   TrashIcon,
 } from "./Icons";
+import { BackupPanel } from "./BackupPanel";
+import type { Backup, ImportSummary } from "../lib/backup";
 
 interface SetlistsPageProps {
   /** A setlist id, FAVOURITES_ID, or null for the overview. */
@@ -36,6 +38,8 @@ interface SetlistsPageProps {
   customSongs: SongDetail[];
   dialect: Dialect;
   onChange: (collections: Collections) => void;
+  onExportBackup: () => Backup;
+  onImportBackup: (backup: Backup) => ImportSummary;
 }
 
 type PrintReadings = "chosen" | "all";
@@ -59,6 +63,8 @@ export function SetlistsPage({
   customSongs,
   dialect,
   onChange,
+  onExportBackup,
+  onImportBackup,
 }: SetlistsPageProps) {
   const isFavourites = setId === FAVOURITES_ID;
   const setlist =
@@ -581,6 +587,7 @@ export function SetlistsPage({
               </p>
             )}
           </form>
+          <BackupPanel onExport={onExportBackup} onImport={onImportBackup} />
         </aside>
 
         <section className="setlist-detail" aria-label={setId ? title : "Setlists"}>

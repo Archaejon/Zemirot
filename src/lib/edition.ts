@@ -196,16 +196,20 @@ function withAllTitleReadings(song: SongDetail): SongDetail {
   return { ...song, titleTranslit };
 }
 
+/** Keep only well-formed songs in the custom id range, from storage or a backup. */
+export function normalizeCustomSongs(value: unknown): SongDetail[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(isSongDetail)
+    .filter((song) => isCustomId(song.id))
+    .map(withAllTitleReadings);
+}
+
 export function loadCustomSongs(): SongDetail[] {
   try {
     const raw = window.localStorage.getItem(CUSTOM_SONGS_KEY);
     if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(isSongDetail)
-      .filter((song) => isCustomId(song.id))
-      .map(withAllTitleReadings);
+    return normalizeCustomSongs(JSON.parse(raw));
   } catch {
     return [];
   }
