@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  COLLECTIONS_KEY,
   cleanSetlistName,
   createSetlist,
   deleteSetlist,
@@ -7,7 +8,9 @@ import {
   forgetSong,
   moveInSetlist,
   newSetlistId,
+  loadCollections,
   normalizeCollections,
+  persistCollections,
   placeInSetlist,
   removeFromSetlist,
   renameSetlist,
@@ -148,5 +151,45 @@ describe("song membership", () => {
     const result = forgetSong(two, 6);
     expect(result.setlists.map((s) => s.songIds)).toEqual([[5], []]);
     expect(forgetSong(two, 5).favourites).toEqual([]);
+  });
+});
+
+describe("storage", () => {
+  function fakeStorage() {
+    const data = new Map<string, string>();
+    return {
+      data,
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: vi.fn((key: string, value: string) => void data.set(key, value)),
+    };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("round-trips through localStorage", () => {
+    const storage = fakeStorage();
+    vi.stubGlobal("window", { localStorage: storage });
+    const value = withList([3, 1]);
+    expect(persistCollections(value)).toBe(true);
+    expect(loadCollections()).toEqual(value);
+  });
+
+  it("skips the write when storage already holds the same value", () => {
+    const storage = fakeStorage();
+    vi.stubGlobal("window", { localStorage: storage });
+    persistCollections(withList([1]));
+    persistCollections(withList([1]));
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    persistCollections(withList([1, 2]));
+    expect(storage.setItem).toHaveBeenCalledTimes(2);
+  });
+
+  it("falls back to empty collections when storage holds junk", () => {
+    const storage = fakeStorage();
+    storage.data.set(COLLECTIONS_KEY, "{not json");
+    vi.stubGlobal("window", { localStorage: storage });
+    expect(loadCollections()).toEqual(emptyCollections());
   });
 });

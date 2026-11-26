@@ -81,9 +81,16 @@ export function loadCollections(): Collections {
   }
 }
 
+/**
+ * Save collections. Skips the write when storage already holds the same JSON,
+ * so a change loaded from another window is not echoed back to it.
+ */
 export function persistCollections(collections: Collections): boolean {
   try {
-    window.localStorage.setItem(COLLECTIONS_KEY, JSON.stringify(collections));
+    const json = JSON.stringify(collections);
+    if (window.localStorage.getItem(COLLECTIONS_KEY) !== json) {
+      window.localStorage.setItem(COLLECTIONS_KEY, json);
+    }
     return true;
   } catch {
     return false;

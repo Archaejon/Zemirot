@@ -7,6 +7,7 @@ import { useHashRoute } from "./lib/useHashRoute";
 import { joinClassNames, usePersistentState } from "./lib/format";
 import {
   buildCustomSong,
+  CUSTOM_SONGS_KEY,
   isCustomId,
   loadCustomSongs,
   persistCustomSongs,
@@ -18,6 +19,7 @@ import { LibraryPage } from "./components/LibraryPage";
 import { SongPage } from "./components/SongPage";
 import { SetlistsPage } from "./components/SetlistsPage";
 import {
+  COLLECTIONS_KEY,
   forgetSong,
   loadCollections,
   persistCollections,
@@ -175,13 +177,29 @@ export default function App() {
     return null;
   };
 
-  const updateCollections = (next: Collections) => {
-    setCollections(next);
-    persistCollections(next);
+  // Functional updates, so two quick clicks never compute from the same
+  // stale value; the effect below saves whatever the latest value is.
+  const updateCollections = (change: Collections | ((current: Collections) => Collections)) => {
+    setCollections((current) => (typeof change === "function" ? change(current) : change));
   };
 
+  useEffect(() => {
+    persistCollections(collections);
+  }, [collections]);
+
+  // Keep lists and added songs in step with other windows of the app.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea !== window.localStorage) return;
+      if (event.key === null || event.key === COLLECTIONS_KEY) setCollections(loadCollections());
+      if (event.key === null || event.key === CUSTOM_SONGS_KEY) setCustomSongs(loadCustomSongs());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   const saveSetlists = (songId: number, memberIds: string[], newName: string) => {
-    updateCollections(saveSongSetlists(collections, songId, memberIds, newName));
+    updateCollections((current) => saveSongSetlists(current, songId, memberIds, newName));
   };
 
   const deleteCustomSong = (id: number) => {
@@ -189,7 +207,7 @@ export default function App() {
     const next = customSongs.filter((song) => song.id !== id);
     persistCustomSongs(next);
     setCustomSongs(next);
-    updateCollections(forgetSong(collections, id));
+    updateCollections((current) => forgetSong(current, id));
     window.location.hash = "#/";
   };
 
@@ -283,7 +301,7 @@ export default function App() {
               onFiltersChange={setFilters}
               favourites={collections.favourites}
               setlists={collections.setlists}
-              onToggleFavourite={(id) => updateCollections(toggleFavourite(collections, id))}
+              onToggleFavourite={(id) => updateCollections((current) => toggleFavourite(current, id))}
               onSaveSetlists={saveSetlists}
             />
           ) : error ? (
@@ -300,7 +318,7 @@ export default function App() {
             customSong={customSong}
             onDeleteCustom={deleteCustomSong}
             favourite={collections.favourites.includes(route.id)}
-            onToggleFavourite={() => updateCollections(toggleFavourite(collections, route.id))}
+            onToggleFavourite={() => updateCollections((current) => toggleFavourite(current, route.id))}
             setlists={collections.setlists}
             onSaveSetlists={saveSetlists}
           />
