@@ -94,8 +94,9 @@ GitHub Actions runs all three on every push and pull request (`.github/workflows
 
 ```
 src/
-  components/     library, song page, compare view, writing assistant, dialogs
-  lib/            search, transliteration, pronunciation, edition, updates, types
+  components/     library, song page, setlists, compare view, writing assistant, dialogs
+  lib/            search, library links, collections, transliteration, pronunciation,
+                  edition, updates, types
   styles.css      the whole interface, light and dark
 desktop/
   main.cjs        Electron window, loopback static server, update check, IPC
@@ -116,6 +117,8 @@ LICENSE           MIT for the code; the song data is excluded
 docs/             the local-AI guide and screenshots
 download/         the template for the download page
 build/            icons for the installer
+.github/workflows/  CI on every push; the Windows installer on version tags
+JOURNAL.md        session-by-session log of work, open issues, and next steps
 ```
 
 ## Data and copyright

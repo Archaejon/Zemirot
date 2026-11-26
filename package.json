@@ -7,6 +7,14 @@
   "description": "A calm, fast interface for the Zemirot Database with search, five transliteration styles, and filters.",
   "author": "Zemirot Studio",
   "license": "MIT",
+  "homepage": "https://github.com/Archaejon/Zemirot#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Archaejon/Zemirot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Archaejon/Zemirot/issues"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && npm run build:update",
