@@ -6,6 +6,45 @@ Each entry: date, what was done, what's now true, open issues, and suggested nex
 
 ---
 
+## 2026-11-26 → 12-01 — Overnight clean-up and features (unattended)
+
+The user asked for clean-up, improvements and tweaks to work on overnight without questions, then a push. The session was interrupted part-way through table mode and resumed on 12-01; nothing had changed in between.
+
+### Done (all pushed; CI green — [run 46701692349](https://github.com/Archaejon/Zemirot/actions/runs/46701692349))
+- `1d7e967` **Tidy**: deleted the merged `restore-lost-work` branch. `package.json` has `homepage`/`repository`/`bugs` pointing at GitHub. The README project layout is current. `.claude/launch.json` and `.claude/settings.local.json` are ignored.
+- `1a73368` **Robust list saving**: favourites/setlist changes use functional state updates and are saved by an effect. A `storage` listener syncs lists and added songs across open windows. `persistCollections` skips identical writes, so windows don't echo each other.
+- `f35977a` **Backup** (`src/lib/backup.ts`, `BackupPanel.tsx`, in the Setlists sidebar):
+  - Export writes one JSON file (`zemirot-studio-backup-YYYY-MM-DD.json`, format `zemirot-studio-backup` v1) with added songs, favourites, setlists, dialect and theme.
+  - Import merges and never deletes: ids already present keep the local copy, favourites are combined, malformed entries are dropped, and newer format versions are refused.
+  - `normalizeCustomSongs` was extracted in `edition.ts`.
+- `cf211e7` **Setlist play-through**:
+  - Song links from a list carry `?set=<id>` (`songHref`; the `parseRoute` song route has `setId`). `findList` and `positionInList` are in `collections.ts`.
+  - The song page shows the list as the back link, "n of m", previous/next pills, and "Next in <list>" at the end. Songs missing from the library are skipped; a deleted list falls back to the normal page. Hidden in print.
+- `6beacd0` **Table mode** (`TableMode.tsx`):
+  - Full-screen, large-type view: Hebrew beside the reading, or either alone (`zs-table-show`), with 7 size steps (`zs-table-size`).
+  - Wake lock where allowed ("Screen kept on" indicator). Leaving full screen closes it; Esc closes it.
+  - From a list, ← → and buttons step through it without closing. Yiddish shows Hebrew only; phones stack the lines.
+  - `SongPage` is now a wrapper that loads the song and renders `SongPageBody` + `TableMode` side by side, so table mode survives the next song loading. `alignedLines` moved to `src/lib/lyrics.ts` with tests.
+- Tests: **118/118 in 12 files** (was 96). `tsc` is clean, and the build passes.
+- Browser checks (dev server):
+  - export (download intercepted, no file saved) and import, including merge and a bad file;
+  - cross-tab sync;
+  - play-through, including favourites, the end of a list and a deleted list;
+  - table mode: open, ← → across three songs while staying open, Hebrew-only, size via button and dispatched keys, Esc, phone layout, Yiddish, dark theme.
+  - No app console errors. Test data was cleared from the preview browser.
+
+### Not verified
+- **Full screen and wake lock**: the embedded preview browser refuses both. Both fail silently by design, but neither was seen working. Check in Chrome or the desktop app.
+- The **+ / − keys** were only tested with dispatched key events; the browser tool's key presses for those characters don't fire keydown. The buttons and arrow keys were tested with real input.
+- The backup download was intercepted rather than saved; the Electron save dialog was not seen.
+
+### Next steps
+1. Try table mode full-screen in the desktop app (`npm run desktop`) and in Chrome; check that the wake lock indicator appears.
+2. Data-licensing question with zemirotdatabase.org.
+3. Ideas left from the backlog: a "Play from the start" button on a setlist that opens the first song in table mode; self-hosted fonts plus a CSP; a badge for songs with inferred vowels.
+
+---
+
 ## 2026-11-26 (late) — Windows installer workflow working on GitHub
 
 ### Done
