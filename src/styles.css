@@ -1282,6 +1282,235 @@ a.playthrough-step:hover {
   }
 }
 
+/* Table mode: a full-screen, large-type reading view. */
+.table-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  outline: none;
+}
+
+.table-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 16px clamp(16px, 4vw, 40px);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+.table-mode-titles {
+  min-width: 0;
+}
+
+.table-mode-titles .eyebrow {
+  margin: 0 0 2px;
+}
+
+.table-mode-titles h1 {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 500;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table-mode-title-he {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-family: var(--font-hebrew);
+  font-size: 18px;
+}
+
+.table-mode-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-mode-segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.table-mode-segmented button,
+.table-mode-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.table-mode-segmented button:hover:not(:disabled),
+.table-mode-close:hover {
+  color: var(--accent-ink);
+}
+
+.table-mode-segmented button.is-selected {
+  background: var(--accent);
+  color: #fff;
+}
+
+.table-mode-segmented button:disabled {
+  opacity: 0.35;
+}
+
+.table-mode-close {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.table-mode-body {
+  --table-scale: 1;
+  flex: 1;
+  overflow-y: auto;
+  padding: clamp(20px, 4vw, 48px) clamp(16px, 5vw, 72px) 64px;
+  overscroll-behavior: contain;
+}
+
+.table-mode-lines {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.table-mode-line {
+  padding: calc(6px * var(--table-scale)) 0;
+}
+
+.table-mode-body.is-both .table-mode-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(16px, 4vw, 56px);
+  align-items: baseline;
+}
+
+/* Hebrew on the right, the reading on the left, as on the song page. */
+.table-mode-body.is-both .table-mode-he {
+  order: 2;
+}
+
+.table-mode-he,
+.table-mode-tr {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.table-mode-he {
+  font-family: var(--font-hebrew);
+  font-size: calc(34px * var(--table-scale));
+  text-align: right;
+}
+
+.table-mode-tr {
+  color: var(--ink-2);
+  font-family: var(--font-serif);
+  font-size: calc(24px * var(--table-scale));
+}
+
+.table-mode-body:not(.is-both) .table-mode-tr {
+  color: var(--ink);
+  font-size: calc(30px * var(--table-scale));
+}
+
+.table-mode-gap {
+  height: calc(26px * var(--table-scale));
+}
+
+.table-mode-message {
+  max-width: 640px;
+  margin: 12vh auto 0;
+  color: var(--muted);
+  font-size: 18px;
+  text-align: center;
+}
+
+.table-mode-next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 48px auto 0;
+  padding: 14px 24px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.table-mode-next:hover {
+  border-color: var(--accent);
+}
+
+.table-mode-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px clamp(16px, 4vw, 40px);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.table-mode-awake {
+  color: var(--ink-2);
+}
+
+@media (max-width: 720px) {
+  /* On a phone, stack each Hebrew line above its reading. */
+  .table-mode-body.is-both .table-mode-line {
+    display: block;
+  }
+
+  .table-mode-body.is-both .table-mode-tr {
+    margin-top: 2px;
+  }
+
+  .table-mode-he {
+    font-size: calc(28px * var(--table-scale));
+  }
+
+  .table-mode-tr {
+    font-size: calc(20px * var(--table-scale));
+  }
+
+  .table-mode-foot span:first-child {
+    display: none;
+  }
+}
+
+@media print {
+  .table-mode {
+    display: none !important;
+  }
+}
+
 .song-hero {
   position: relative;
   display: flex;

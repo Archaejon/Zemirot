@@ -22,6 +22,8 @@ import {
 import { isBaqashotId, isCustomId, songDataPath } from "../lib/edition";
 import { setlistsContaining, type PlayThrough, type Setlist } from "../lib/collections";
 import { songHref } from "../lib/useHashRoute";
+import { alignedLines } from "../lib/lyrics";
+import { TableMode } from "./TableMode";
 import { SetlistDialog } from "./SetlistDialog";
 import {
   assistApi,
@@ -43,6 +45,7 @@ import {
   ExternalIcon,
   MusicIcon,
   PlayIcon,
+  ExpandIcon,
   ListAddIcon,
   PrintIcon,
   StarIcon,
@@ -229,28 +232,6 @@ function VideoCard({
   );
 }
 
-interface LyricRow {
-  he: string;
-  tr: string;
-  gap?: boolean;
-}
-
-function alignedLines(hebrew: string, translit: string): LyricRow[] {
-  const heLines = hebrew.split("\n");
-  const trLines = translit.split("\n");
-  const rows: LyricRow[] = [];
-  for (let index = 0; index < Math.max(heLines.length, trLines.length); index++) {
-    const he = heLines[index] ?? "";
-    const tr = trLines[index] ?? "";
-    const blank = !he.trim() && !tr.trim();
-    // Collapse runs of blank source lines into one readable stanza break.
-    if (blank && (rows.length === 0 || rows[rows.length - 1].gap)) continue;
-    rows.push(blank ? { he: "", tr: "", gap: true } : { he, tr });
-  }
-  while (rows.length > 0 && rows[rows.length - 1].gap) rows.pop();
-  return rows;
-}
-
 function jumpToSection(id: string) {
   const target = document.getElementById(id);
   if (!target) return;
@@ -274,19 +255,55 @@ function LoadingSong() {
   );
 }
 
-export function SongPage({
+/**
+ * Loads the song and hosts table mode beside the page, so the reading view
+ * stays open (and full screen) while stepping to the next song loads it.
+ */
+export function SongPage(props: SongPageProps) {
+  const { song, error } = useSongDetail(props.id, props.customSong);
+  const [tableMode, setTableMode] = useState(false);
+
+  return (
+    <>
+      <SongPageBody
+        {...props}
+        song={song}
+        error={error}
+        onOpenTableMode={() => setTableMode(true)}
+      />
+      {tableMode && (
+        <TableMode
+          song={song}
+          error={error}
+          dialect={props.dialect}
+          playThrough={props.playThrough ?? null}
+          onClose={() => setTableMode(false)}
+        />
+      )}
+    </>
+  );
+}
+
+interface SongPageBodyProps extends SongPageProps {
+  song: SongDetail | null;
+  error: string | null;
+  onOpenTableMode: () => void;
+}
+
+function SongPageBody({
   id,
   dialect,
   onDialectChange,
-  customSong,
   onDeleteCustom,
   favourite,
   onToggleFavourite,
   setlists,
   onSaveSetlists,
   playThrough = null,
-}: SongPageProps) {
-  const { song, error } = useSongDetail(id, customSong);
+  song,
+  error,
+  onOpenTableMode,
+}: SongPageBodyProps) {
   const [setlistOpen, setSetlistOpen] = useState(false);
   const memberIds = useMemo(
     () => (song ? setlistsContaining({ setlists }, song.id) : []),
@@ -551,6 +568,16 @@ export function SongPage({
           <button type="button" className="button" onClick={() => setSetlistOpen(true)}>
             <ListAddIcon width={16} height={16} /> Add to setlist
           </button>
+          {hasHebrew && (
+            <button
+              type="button"
+              className="button"
+              onClick={onOpenTableMode}
+              title="Table mode: large type, full screen, screen kept awake"
+            >
+              <ExpandIcon width={16} height={16} /> Table mode
+            </button>
+          )}
           {song.sourceUrl && (
             <a className="button" href={song.sourceUrl} target="_blank" rel="noreferrer">
               Source page <ExternalIcon width={14} height={14} />

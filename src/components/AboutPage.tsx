@@ -437,7 +437,11 @@ export function AboutPage({ songs }: { songs: LibrarySong[] }) {
               never uploaded or synced, and clearing site data removes them. Deleting a song you
               added also removes it from any list. <em>Export</em> on the Setlists page saves
               your lists, favourites, and added songs to one file; <em>Import</em> brings a file
-              back, adding to what is here without removing anything.
+              back, adding to what is here without removing anything. A song opened from a list
+              shows its place in it, with the previous and next songs one click away, and{" "}
+              <em>Table mode</em> on any song page fills the screen with the text in large type,
+              keeps the screen on where the browser allows it, and steps through the list with the
+              arrow keys.
             </p>
           </section>
 
