@@ -18,7 +18,7 @@ Each entry: date, what was done, what's now true, open issues, and suggested nex
 **Verified**: the build was served locally under `/Zemirot/`, then the live site after the first deploy (run 46922131314, green). Assets, `library.json`, Baqashot and a song record all return 200, and a song page renders.
 
 **Open / next**
-- The repo's "Website" field isn't set to the Pages URL; it could be.
+- The repo's "Website" field now points at the Pages URL (set the same day).
 - Each visitor's lists and added songs live in their own browser's storage, separate from the desktop app. The Backup export/import moves them across.
 - Not checked on the live site: table mode, set lists or backup (they're the same code as locally).
 
