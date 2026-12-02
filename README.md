@@ -28,6 +28,10 @@ Zemirot Studio is an independent interface, not affiliated with the archive. Son
 
 The app itself is fully offline once installed. Only the archive update check, recording playback, and the Google Fonts used by the interface reach the network.
 
+## Try it online
+
+The browser edition is published to GitHub Pages at **<https://archaejon.github.io/Zemirot/>** on every push to `main` (`.github/workflows/pages.yml`). It is the same app as the dev server below: no archive update check or writing assistant, and your lists and added songs stay in that browser's local storage.
+
 ## Quick start (browser edition)
 
 ```sh
@@ -36,6 +40,8 @@ cd Zemirot
 npm ci
 npm run dev
 ```
+
+Builds use the site root by default; set `ZS_BASE=/sub/path/` to build for a sub-path, as the Pages workflow does.
 
 Vite prints the address, normally <http://127.0.0.1:5183/>; the port is set in `vite.config.ts` and `strictPort` is off, so trust the printed URL if 5183 is taken. Open it and the library loads from `public/data/`.
 
@@ -118,7 +124,7 @@ LICENSE           MIT for the code; the song data is excluded
 docs/             the local-AI guide and screenshots
 download/         the template for the download page
 build/            icons for the installer
-.github/workflows/  CI on every push; the Windows installer on version tags
+.github/workflows/  CI on every push; Pages deploy from main; the Windows installer on version tags
 JOURNAL.md        session-by-session log of work, open issues, and next steps
 ```
 
