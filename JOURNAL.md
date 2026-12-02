@@ -6,6 +6,24 @@ Each entry: date, what was done, what's now true, open issues, and suggested nex
 
 ---
 
+## 2026-12-02 — Hosted on GitHub Pages
+
+**Done**
+- The browser edition is live at https://archaejon.github.io/Zemirot/.
+- `vite.config.ts`: `base` now comes from `ZS_BASE` (default `/`), so the desktop app and dev server are unchanged. Data fetches already used `import.meta.env.BASE_URL`, so nothing else needed changing.
+- New `.github/workflows/pages.yml`: on push to `main` (or by hand) it builds with `ZS_BASE=/<repo name>/` and deploys with configure-pages v6, upload-pages-artifact v5 and deploy-pages v5.
+- Pages enabled on the repo with GitHub Actions as the source (`gh api -X POST repos/Archaejon/Zemirot/pages -f build_type=workflow`).
+- README: a "Try it online" section, the `ZS_BASE` note, and the workflow in the layout.
+
+**Verified**: the build was served locally under `/Zemirot/`, then the live site after the first deploy (run 46922131314, green). Assets, `library.json`, Baqashot and a song record all return 200, and a song page renders.
+
+**Open / next**
+- The repo's "Website" field isn't set to the Pages URL; it could be.
+- Each visitor's lists and added songs live in their own browser's storage, separate from the desktop app. The Backup export/import moves them across.
+- Not checked on the live site: table mode, set lists or backup (they're the same code as locally).
+
+---
+
 ## 2026-11-26 → 12-01 — Overnight clean-up and features (unattended)
 
 The user asked for clean-up, improvements and tweaks to work on overnight without questions, then a push. The session was interrupted part-way through table mode and resumed on 12-01; nothing had changed in between.
